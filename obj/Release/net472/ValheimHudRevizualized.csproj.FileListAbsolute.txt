@@ -1,0 +1,7 @@
+C:\Projects\HudRevizualized\bin\Release\net472\ValheimHudRevizualized.dll
+C:\Projects\HudRevizualized\bin\Release\net472\ValheimHudRevizualized.pdb
+C:\Projects\HudRevizualized\obj\Release\net472\ValheimHudRevizualized.csproj.AssemblyReference.cache
+C:\Projects\HudRevizualized\obj\Release\net472\ValheimHudRevizualized.GeneratedMSBuildEditorConfig.editorconfig
+C:\Projects\HudRevizualized\obj\Release\net472\ValheimHudRevizualized.csproj.CoreCompileInputs.cache
+C:\Projects\HudRevizualized\obj\Release\net472\ValheimHudRevizualized.dll
+C:\Projects\HudRevizualized\obj\Release\net472\ValheimHudRevizualized.pdb
