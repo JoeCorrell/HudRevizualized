@@ -24,7 +24,6 @@ namespace ValheimHudRevizualized
             CustomHotbar.UpdateBars();
             CustomHotbar.UpdateGuardianPower();
             CustomHotbar.HideVanillaHud(__instance);
-
         }
     }
 }

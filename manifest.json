@@ -1,7 +1,7 @@
 {
   "name": "HudRevizualized",
   "version_number": "0.2.0",
-  "website_url": "",
+  "website_url": "https://github.com/JoeCorrell/HudRevizualized",
   "description": "Replaces the vanilla Valheim HUD with a fully custom hotbar, resource bars, and guardian power icon.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2202"

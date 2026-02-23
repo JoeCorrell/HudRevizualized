@@ -11,16 +11,15 @@ namespace ValheimHudRevizualized
     /// All children use consistent center-center anchors/pivot, no LayoutGroups, no fighting.
     ///
     /// Layout (HudRevizualized_Root local space, Y=0 = root bottom):
-    ///   Y=+83: [=====Health=======][ GP][========Stamina========]  (above)
-    ///   Y=+32: [1][2][3][4]   [   GP   ]   [5][6][7][8]
-    ///   Y=-13: [=======Eitr=======][   ][======Adrenaline=======]  (below)
-    ///                        (108x108 icon)
+    ///   [=====Health=======]        [========Stamina========]  (above slots)
+    ///   [1][2][3][4]   [ GP 128px ]   [5][6][7][8]
+    ///   [=======Eitr=======]        [======Adrenaline=======]  (below slots)
     ///
-    /// Slot positions (center X, with GpGap=120):
-    ///   Left:  -308, -236, -164, -92
-    ///   Right:   92,  164,  236, 308
+    /// Slot positions (center X, with GpGap=140):
+    ///   Left:  -318, -246, -174, -102
+    ///   Right:  102,  174,  246,  318
     ///   GP icon: 0
-    /// Bars extend from slot group outer edge to GP icon edge (touching)
+    /// Bars are pixel-aligned to their slot group edges (GroupWidth = 280)
     /// </summary>
     public static class CustomHotbar
     {
@@ -30,7 +29,7 @@ namespace ValheimHudRevizualized
         private const float SlotSize = 64f;
         private const float SlotSpacing = 8f;
         private const float GpGap = 140f;
-        private const float BottomMargin = 25f;
+        private const float BottomMargin = 45f;
         private const float HudScale = 0.65f;
 
         // Resource bars
@@ -381,7 +380,12 @@ namespace ValheimHudRevizualized
                     _slotStackTexts[i].text = "";
                 }
 
-                _slotSelections[i].SetActive(i == selected);
+                // Highlight the selected slot AND any slot whose item is currently equipped
+                // (e.g. weapon in slot 1 + shield in slot 5 both glow)
+                bool highlight = (i == selected);
+                if (!highlight && item != null)
+                    highlight = player.IsItemEquiped(item);
+                _slotSelections[i].SetActive(highlight);
             }
         }
 
@@ -420,17 +424,19 @@ namespace ValheimHudRevizualized
                 _gpIconImage.sprite = se.m_icon;
                 _gpIconImage.color = cooldown <= 0f ? Color.white : new Color(1f, 1f, 1f, 0.5f);
 
+                _gpCooldownText.gameObject.SetActive(true);
                 if (cooldown > 0f)
                 {
                     _gpCooldownOverlay.gameObject.SetActive(true);
                     _gpCooldownOverlay.fillAmount = Mathf.Clamp01(cooldown);
-                    _gpCooldownText.gameObject.SetActive(true);
                     _gpCooldownText.text = StatusEffect.GetTimeString(cooldown);
+                    _gpCooldownText.color = Color.white;
                 }
                 else
                 {
                     _gpCooldownOverlay.gameObject.SetActive(false);
-                    _gpCooldownText.gameObject.SetActive(false);
+                    _gpCooldownText.text = "Ready";
+                    _gpCooldownText.color = new Color(0.4f, 1f, 0.4f, 1f);
                 }
             }
             else

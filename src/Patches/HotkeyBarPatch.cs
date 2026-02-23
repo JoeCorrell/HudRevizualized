@@ -18,15 +18,13 @@ namespace ValheimHudRevizualized
         private static readonly FieldInfo SelectedField =
             AccessTools.Field(typeof(HotkeyBar), "m_selected");
 
-        // Our own selection tracking — vanilla m_selected is unreliable when bar is offscreen
+        // Selection tracking — synced from vanilla m_selected each frame so keyboard,
+        // controller, and all other input methods work identically to vanilla.
         private static int _selectedSlot;
 
         // Debounce — scroll moves selection instantly, equip fires when scrolling stops
         private static bool _pendingEquip;
         private static int _pendingSlot;
-
-        // Cached vanilla HotkeyBar reference
-        private static HotkeyBar _cachedHotkeyBar;
 
         // ── Public API ────────────────────────────────────────────────────
 
@@ -34,7 +32,6 @@ namespace ValheimHudRevizualized
 
         internal static void ResetState()
         {
-            _cachedHotkeyBar = null;
             _selectedSlot = 0;
             _pendingEquip = false;
             _pendingSlot = 0;
@@ -46,14 +43,17 @@ namespace ValheimHudRevizualized
         [HarmonyPostfix]
         private static void HotkeyBar_Update_Postfix(HotkeyBar __instance)
         {
-            _cachedHotkeyBar = __instance;
-
             if (SelectedField == null || ElementsField == null) return;
 
             Player player = Player.m_localPlayer;
             if (player == null || player.IsDead()) return;
 
-            // ── Keyboard 1-8: detect presses and update our selection ──
+            // ── Sync from vanilla — covers keyboard, controller, and any other input ──
+            int vanillaSelected = (int)SelectedField.GetValue(__instance);
+            if (vanillaSelected >= 0)
+                _selectedSlot = vanillaSelected;
+
+            // ── Keyboard 1-8: direct override so it always works even if vanilla misses ──
             for (int i = 0; i < 8; i++)
             {
                 if (Input.GetKeyDown(KeyCode.Alpha1 + i))

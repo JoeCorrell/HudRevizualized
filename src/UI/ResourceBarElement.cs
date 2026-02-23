@@ -19,9 +19,7 @@ namespace ValheimHudRevizualized
         private readonly RectTransform _rootRT;
         private readonly RectTransform _bgRT;
         private readonly Image _slowBarImage;
-        private readonly RectTransform _slowBarRT;
         private readonly Image _fastBarImage;
-        private readonly RectTransform _fastBarRT;
         private readonly TextMeshProUGUI _valueText;
         private readonly GameObject _textRoot;
 
@@ -80,9 +78,9 @@ namespace ValheimHudRevizualized
         }
 
         /// <summary>
-        /// Creates a resource bar.
-        /// isHorizontal=true  → fills left-to-right, BarBackground.png used without rotation.
-        /// isHorizontal=false → fills bottom-to-top, BarBackground.png rotated 90°.
+        /// Creates a resource bar with dual-layer fill (fast + slow) and value text.
+        /// isHorizontal=true  → fills left-to-right.
+        /// isHorizontal=false → fills bottom-to-top, background rotated 90°.
         /// </summary>
         public ResourceBarElement(
             Transform parent,
@@ -120,13 +118,8 @@ namespace ValheimHudRevizualized
             // Fill bars (inset so background border is always visible)
             var fillSize = FillSize(size);
 
-            var slowImg = CreateFilledImage(_root.transform, name + "_Slow", fillSize, slowColor, isHorizontal);
-            _slowBarImage = slowImg;
-            _slowBarRT = slowImg.GetComponent<RectTransform>();
-
-            var fastImg = CreateFilledImage(_root.transform, name + "_Fast", fillSize, fastColor, isHorizontal);
-            _fastBarImage = fastImg;
-            _fastBarRT = fastImg.GetComponent<RectTransform>();
+            _slowBarImage = CreateFilledImage(_root.transform, name + "_Slow", fillSize, slowColor, isHorizontal);
+            _fastBarImage = CreateFilledImage(_root.transform, name + "_Fast", fillSize, fastColor, isHorizontal);
 
             // Value text — parented here temporarily; caller moves it to the HUD root so it
             // renders above every fill Image regardless of per-canvas batch ordering.
@@ -164,33 +157,6 @@ namespace ValheimHudRevizualized
             _slowBarImage.fillAmount = _currentSlow;
 
             _valueText.text = $"{Mathf.CeilToInt(current)}/{Mathf.CeilToInt(max)}";
-        }
-
-        public void SetVisible(bool visible) => _root.SetActive(visible);
-
-        public void DestroyElement()
-        {
-            if (_root != null) Object.Destroy(_root);
-        }
-
-        public void SetPosition(Vector2 pos)
-        {
-            _root.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
-        }
-
-        /// <summary>
-        /// Resizes the bar, background, and fills. Call from PositionElements when slot layout is known.
-        /// </summary>
-        public void SetSize(Vector2 size)
-        {
-            _rootRT.sizeDelta = size;
-            SetBgSize(size);
-
-            var fillSize = FillSize(size);
-            _slowBarRT.sizeDelta = fillSize;
-            _fastBarRT.sizeDelta = fillSize;
-
-            PositionText(_valueText.rectTransform, size);
         }
 
         // ── helpers ────────────────────────────────────────────────────────
